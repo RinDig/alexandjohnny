@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Session // A production and engineering community run by the people doing the work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0C0A08;
+    --ink-2: #13100D;
+    --smoke: #1A1714;
+    --line: #3A322B;
+    --paper: #F5EFE4;
+    --dim: #8B8378;
+    --amber: #FF8C1A;
+    --amber-2: #FFB366;
+    --rust: #C53030;
+    --signal: #E23E3E;
+    --cyan: #6EE7D9;
+    --display: 'Fraunces', 'Times New Roman', serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(255, 140, 26, 0.08), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(197, 48, 48, 0.06), transparent 55%);
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  ::selection { background: var(--amber); color: var(--ink); }
+
+  .mono {
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 0.72em;
+    font-weight: 500;
+  }
+
+  .amber { color: var(--amber); }
+  .cream { color: var(--paper); }
+  .dim { color: var(--dim); }
+  .signal { color: var(--signal); }
+
+  /* ============ NAV ============ */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(12, 10, 8, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'SOFT' 50, 'WONK' 1;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--amber);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-cta {
+    padding: 10px 22px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border: 1px solid var(--paper);
+    transition: all 0.2s;
+  }
+  .nav-cta:hover {
+    background: var(--amber);
+    border-color: var(--amber);
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 40px 80px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 40px;
+    color: var(--amber);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.1s forwards;
+  }
+  .hero-eyebrow .line {
+    width: 60px;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1, 'opsz' 144;
+    font-size: clamp(56px, 10vw, 148px);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.25s forwards;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
+
+  .hero-lede {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.4;
+    max-width: 720px;
+    color: var(--paper);
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+  .hero-lede .highlight {
+    background: linear-gradient(0deg, rgba(255, 140, 26, 0.25) 0%, rgba(255, 140, 26, 0.25) 45%, transparent 45%);
+    padding: 0 2px;
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.75s forwards;
+  }
+  .hero-meta .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hero-meta .cell .label {
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .hero-meta .cell .val {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 20px;
+    font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  }
+
+  /* ============ CHANNEL-STRIP DIVIDER ============ */
+  .channel-strip {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 40px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--ink-2);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .channel-strip .item {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .channel-strip .item::after {
+    content: '◆';
+    color: var(--amber);
+    font-size: 6px;
+  }
+  .channel-strip .item:last-child::after { display: none; }
+
+  /* ============ SECTION LAYOUT ============ */
+  section {
+    padding: 120px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-num::after {
+    content: '';
+    flex: 1;
+    max-width: 180px;
+    height: 1px;
+    background: linear-gradient(to right, var(--amber), transparent);
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 40, 'WONK' 1;
+    font-size: clamp(38px, 5.5vw, 72px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+    max-width: 1100px;
+  }
+  .section-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+
+  .section-lede {
+    font-family: var(--serif);
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.45;
+    color: var(--paper);
+    max-width: 780px;
+    margin-bottom: 70px;
+  }
+
+  /* ============ THE IDEA SECTION ============ */
+  .idea-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .idea-cell {
+    background: var(--ink-2);
+    padding: 48px 36px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s;
+  }
+  .idea-cell:hover { background: var(--smoke); }
+  .idea-cell .num {
+    font-family: var(--display);
+    font-size: 52px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--amber);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .idea-cell h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    font-variation-settings: 'SOFT' 30;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+    line-height: 1.15;
+  }
+  .idea-cell p {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--dim);
+  }
+
+  /* ============ FOUNDERS SECTION ============ */
+  .founders-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .founder {
+    background: var(--ink-2);
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .founder::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--amber);
+  }
+  .founder.f2::before { background: var(--cyan); }
+
+  .founder-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--smoke);
+    border: 1px solid var(--line);
+    margin-bottom: 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-size: 56px;
+    font-weight: 900;
+    font-variation-settings: 'SOFT' 30;
+    color: var(--amber);
+    letter-spacing: -0.02em;
+  }
+  .founder.f2 .founder-avatar { color: var(--cyan); }
+
+  .founder-avatar .vu-ring {
+    position: absolute;
+    inset: -8px;
+    border: 1px dashed rgba(255, 140, 26, 0.3);
+    border-radius: 50%;
+    animation: rotate 40s linear infinite;
+  }
+  .founder.f2 .founder-avatar .vu-ring {
+    border-color: rgba(110, 231, 217, 0.25);
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  .founder h3 {
+    font-family: var(--display);
+    font-size: 42px;
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .founder h3 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+  .founder.f2 h3 em { color: var(--cyan); }
+
+  .founder-role {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 28px;
+    display: block;
+  }
+
+  .founder-bio {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--paper);
+    margin-bottom: 32px;
+  }
+
+  .credit-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+  }
+
+  .credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .credits span {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--paper);
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.2s;
+  }
+  .credits span:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .founder.f2 .credits span:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* ============ COURSES GRID ============ */
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .course-card {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    padding: 36px 36px 32px;
+    position: relative;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+  }
+  .course-card:hover {
+    border-color: var(--amber);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .course-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    gap: 20px;
+  }
+  .course-code {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+  .course-status {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    padding: 5px 10px;
+    border-radius: 2px;
+  }
+  .course-status.live {
+    background: rgba(110, 231, 217, 0.12);
+    color: var(--cyan);
+    border: 1px solid rgba(110, 231, 217, 0.3);
+  }
+  .course-status.soon {
+    background: rgba(255, 140, 26, 0.12);
+    color: var(--amber);
+    border: 1px solid rgba(255, 140, 26, 0.3);
+  }
+  .course-status.tba {
+    background: rgba(139, 131, 120, 0.1);
+    color: var(--dim);
+    border: 1px solid var(--line);
+  }
+
+  .course-card h4 {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+  }
+  .course-card h4 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+
+  .course-who {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 20px;
+  }
+  .course-who strong {
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  .course-desc {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--dim);
+    margin-bottom: 24px;
+    flex-grow: 1;
+  }
+
+  .course-skills {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .course-skills-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 12px;
+  }
+  .course-skills-list {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--paper);
+    line-height: 1.45;
+  }
+  .course-skills-list span {
+    color: var(--amber);
+    margin: 0 4px;
+  }
+
+  /* ============ TIERS ============ */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .tier {
+    background: var(--ink-2);
+    padding: 44px 36px;
+    display: flex;
+    flex-direction: column;
+    min-height: 520px;
+  }
+  .tier.featured {
+    background: linear-gradient(180deg, rgba(255, 140, 26, 0.08), var(--ink-2) 40%);
+    position: relative;
+  }
+  .tier.featured::before {
+    content: 'MOST POPULAR';
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--amber);
+    padding: 4px 8px;
+    border: 1px solid var(--amber);
+    letter-spacing: 0.15em;
+  }
+
+  .tier-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+  }
+  .tier-title {
+    font-family: var(--display);
+    font-size: 38px;
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .tier-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+  .tier-price {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--paper);
+    margin-bottom: 8px;
+  }
+  .tier-price .per {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-left: 6px;
+  }
+  .tier-price .strike {
+    color: var(--dim);
+    text-decoration: line-through;
+    font-size: 20px;
+    margin-right: 10px;
+    opacity: 0.6;
+  }
+
+  .tier-pitch {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--amber);
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tier-list {
+    list-style: none;
+    padding: 0;
+    flex-grow: 1;
+  }
+  .tier-list li {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 10px 0 10px 24px;
+    color: var(--paper);
+    position: relative;
+    border-bottom: 1px dashed rgba(139, 131, 120, 0.18);
+  }
+  .tier-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    color: var(--amber);
+    font-size: 14px;
+  }
+  .tier-list li:last-child { border-bottom: none; }
+
+  /* ============ EDGE SECTION (AI) ============ */
+  .edge-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 40px;
+  }
+
+  .edge-visual {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    padding: 40px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  .edge-visual::before {
+    content: 'BEANIE-SIGEL-VOICE-MODEL.JSON';
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+  }
+  .edge-visual .k { color: var(--amber); }
+  .edge-visual .v { color: var(--cyan); }
+  .edge-visual .c { color: var(--dim); font-style: italic; }
+
+  .edge-copy h3 {
+    font-family: var(--display);
+    font-size: 38px;
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  .edge-copy h3 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+  .edge-copy p {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--paper);
+    margin-bottom: 20px;
+  }
+  .edge-copy ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 28px;
+  }
+  .edge-copy ul li {
+    font-family: var(--serif);
+    font-size: 17px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .edge-copy ul li .arrow {
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+
+  /* ============ CTA ============ */
+  .cta-block {
+    text-align: center;
+    padding: 120px 40px;
+    background: var(--ink-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-block::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 50%, rgba(255, 140, 26, 0.1), transparent 50%),
+      radial-gradient(circle at 70% 50%, rgba(110, 231, 217, 0.08), transparent 50%);
+    pointer-events: none;
+  }
+  .cta-block-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .cta-eyebrow {
+    font-family: var(--mono);
+    color: var(--amber);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .cta-block h2 {
+    font-family: var(--display);
+    font-size: clamp(44px, 6vw, 82px);
+    font-weight: 800;
+    font-variation-settings: 'SOFT' 40, 'WONK' 1;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    margin-bottom: 28px;
+  }
+  .cta-block h2 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+  .cta-block p {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--paper);
+    margin-bottom: 48px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 18px 36px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: var(--ink);
+    border-color: var(--amber);
+  }
+  .btn-primary:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--paper);
+    border-color: var(--line);
+  }
+  .btn-secondary:hover {
+    border-color: var(--paper);
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 60px 40px 40px;
+    background: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .footer-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .footer-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+  .footer-brand {
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'SOFT' 50, 'WONK' 1;
+    font-size: 18px;
+  }
+
+  /* ============ INTERNAL NOTE (for Alex & Johnny) ============ */
+  .internal-note {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 60px 40px;
+    border-top: 1px solid var(--line);
+  }
+  .internal-note-inner {
+    background: rgba(197, 48, 48, 0.06);
+    border: 1px solid rgba(197, 48, 48, 0.3);
+    padding: 40px;
+    position: relative;
+  }
+  .internal-note-inner::before {
+    content: 'MEMO / INTERNAL';
+    position: absolute;
+    top: -10px;
+    left: 30px;
+    background: var(--ink);
+    padding: 2px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--signal);
+    letter-spacing: 0.2em;
+  }
+  .internal-note h4 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  }
+  .internal-note p {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--paper);
+    margin-bottom: 14px;
+  }
+  .internal-note .sig {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 20px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    nav { padding: 14px 20px; }
+    section { padding: 80px 24px; }
+    .hero { padding: 120px 24px 60px; }
+    .hero-meta { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .idea-grid { grid-template-columns: 1fr; }
+    .founders-wrap { grid-template-columns: 1fr; }
+    .courses { grid-template-columns: 1fr; }
+    .tiers { grid-template-columns: 1fr; }
+    .edge-wrap { grid-template-columns: 1fr; gap: 40px; }
+    .channel-strip { padding: 18px 20px; font-size: 10px; }
+    .founder { padding: 32px 24px; }
+    .tier { padding: 32px 24px; }
+    .course-card { padding: 28px 24px; }
+    .internal-note { padding: 40px 20px; }
+    .internal-note-inner { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    THE SESSION
+  </div>
+  <div class="nav-right">
+    <span class="mono dim" style="display: none;" class="hide-mobile">By Chiger &amp; Baceface</span>
+    <a href="#cta" class="nav-cta">Join the Waitlist</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-eyebrow">
+    <div class="line"></div>
+    <span class="mono">A production &amp; engineering community / Est. 2026</span>
+  </div>
+
+  <h1>
+    Every course<br>
+    is a <em>real record.</em><br>
+    Every module<br>
+    is a <em>real skill.</em>
+  </h1>
+
+  <p class="hero-lede">
+    Two producers. One Grammy winner out of Philly, one major-label engineer out of Jungle City. They break down the records they actually shipped, <span class="highlight">one project at a time</span>, and teach you the moves that got them there.
+  </p>
+
+  <div class="hero-meta">
+    <div class="cell">
+      <span class="label">Founders</span>
+      <span class="val">2 working pros</span>
+    </div>
+    <div class="cell">
+      <span class="label">Grammy credits</span>
+      <span class="val">Verified</span>
+    </div>
+    <div class="cell">
+      <span class="label">Project courses</span>
+      <span class="val">10 on deck</span>
+    </div>
+    <div class="cell">
+      <span class="label">Format</span>
+      <span class="val">Live + on demand</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ CHANNEL STRIP ============ -->
+<div class="channel-strip">
+  <div class="item">Lil Uzi Vert</div>
+  <div class="item">Ludacris</div>
+  <div class="item">Cardi B</div>
+  <div class="item">Ice Spice</div>
+  <div class="item">Alicia Keys</div>
+  <div class="item">Chris Brown</div>
+  <div class="item">Megan Thee Stallion</div>
+  <div class="item">Fantasia</div>
+  <div class="item">Travis Scott</div>
+  <div class="item">Pop Smoke</div>
+  <div class="item">Nicki Minaj</div>
+  <div class="item">Brent Faiyaz</div>
+  <div class="item">Wale</div>
+  <div class="item">Lil Wayne</div>
+</div>
+
+<!-- ============ THE IDEA ============ -->
+<section id="idea">
+  <div class="section-num">01 / The idea <span style="flex:1"></span></div>
+  <h2 class="section-title">
+    Most production courses teach <em>theory</em>. This one teaches the <em>work</em>.
+  </h2>
+  <p class="section-lede">
+    A generic course gives you a list of techniques with no context. A real session gives you decisions under pressure, with the tape running and the artist in the room. We teach the second thing.
+  </p>
+
+  <div class="idea-grid">
+    <div class="idea-cell">
+      <div class="num">01</div>
+      <h3>Pick a record</h3>
+      <p>Every course starts with a single project from Alex or Johnny. A song, an album cut, a sync placement, a real deliverable with a real client on the other side.</p>
+    </div>
+    <div class="idea-cell">
+      <div class="num">02</div>
+      <h3>Open the session</h3>
+      <p>They walk you through the work. Where the beat started. What the artist asked for. Which takes got cut. How the vocal chain got built. The moves that actually shipped the record.</p>
+    </div>
+    <div class="idea-cell">
+      <div class="num">03</div>
+      <h3>Learn the moves</h3>
+      <p>Each module inside the course is one transferable skill from that project. You finish the course with a set of techniques you can run on your own sessions tomorrow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOUNDERS ============ -->
+<section id="founders">
+  <div class="section-num">02 / The founders <span style="flex:1"></span></div>
+  <h2 class="section-title">
+    Two rooms. Two generations. <em>One standard.</em>
+  </h2>
+  <p class="section-lede">
+    Alex built his career inside the Philadelphia neo-soul and hip hop machine of the early 2000s. Johnny built his inside the rap and pop machine of the 2020s, running sessions at Alicia Keys' Jungle City. Between them, they've touched the records you actually know.
+  </p>
+
+  <div class="founders-wrap">
+    <div class="founder">
+      <div class="founder-avatar">
+        <div class="vu-ring"></div>
+        AC
+      </div>
+      <h3>Alex <em>Chiger</em></h3>
+      <span class="founder-role">Grammy-Winning Producer &middot; Philadelphia</span>
+      <p class="founder-bio">
+        Came up under the Dre &amp; Vidal camp out of DJ Jazzy Jeff's A Touch of Jazz. Co-produced "War With God" on Ludacris' Release Therapy, which took Best Rap Album at the 2007 Grammys. Two decades of major-label work across rap, R&amp;B, and soul.
+      </p>
+      <div class="credit-label">Selected Credits</div>
+      <div class="credits">
+        <span>Ludacris</span>
+        <span>Chris Brown</span>
+        <span>Fantasia</span>
+        <span>Kelly Clarkson</span>
+        <span>Usher</span>
+        <span>50 Cent</span>
+        <span>Nicki Minaj</span>
+        <span>T-Pain</span>
+        <span>Britney Spears</span>
+        <span>Disco Biscuits</span>
+        <span>Beanie Sigel</span>
+      </div>
+    </div>
+
+    <div class="founder f2">
+      <div class="founder-avatar">
+        <div class="vu-ring"></div>
+        JB
+      </div>
+      <h3>Johnny "<em>Baceface</em>" Ayoub</h3>
+      <span class="founder-role">Producer &amp; Engineer &middot; Jungle City / NYC</span>
+      <p class="founder-bio">
+        Temple University graduate turned Jungle City Studios engineer under Ann Mincieli. Tracked and recorded hits for the current generation of major-label artists. Opened his own room, BACEFACE Studios, in Jersey City last year. Multi-instrumentalist. FOX sync placements across three seasons of So You Think You Can Dance.
+      </p>
+      <div class="credit-label">Selected Credits</div>
+      <div class="credits">
+        <span>Lil Uzi Vert</span>
+        <span>Cardi B</span>
+        <span>Ice Spice</span>
+        <span>Travis Scott</span>
+        <span>Megan Thee Stallion</span>
+        <span>Alicia Keys</span>
+        <span>Brent Faiyaz</span>
+        <span>Lil Wayne</span>
+        <span>Charli XCX</span>
+        <span>Wale</span>
+        <span>Pop Smoke</span>
+        <span>A Boogie</span>
+        <span>GloRilla</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section id="courses">
+  <div class="section-num">03 / Courses on deck <span style="flex:1"></span></div>
+  <h2 class="section-title">
+    Ten projects. <em>Ten playbooks.</em>
+  </h2>
+  <p class="section-lede">
+    Each course is a single project and the skills that made it happen. Pick the ones that match the work you want to do. Take them in any order. Learn the way the studio actually teaches, which is one record at a time.
+  </p>
+
+  <div class="courses">
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-01 &middot; Hip Hop &middot; 12 modules</div>
+        <div class="course-status live">Flagship</div>
+      </div>
+      <h4>How <em>"War With God"</em> Got Made</h4>
+      <div class="course-who">TAUGHT BY <strong>Alex Chiger</strong> &middot; 2006 &middot; Grammy-winning album</div>
+      <p class="course-desc">Inside the session that became a cut on Ludacris' Best Rap Album winner. Beat construction under the Dre &amp; Vidal lineage, Philly soul chord voicings inside a rap record, and the politics of co-production on a major-label deadline.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Chord voicing for rap <span>/</span> sample flipping ethics <span>/</span> working under a senior producer <span>/</span> co-production splits <span>/</span> delivering stems a label will accept</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-02 &middot; Engineering &middot; 14 modules</div>
+        <div class="course-status live">Flagship</div>
+      </div>
+      <h4>Inside <em>Pink Tape</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Johnny Baceface</strong> &middot; 2023 &middot; Lil Uzi Vert</div>
+      <p class="course-desc">The vocal chain, tracking process, and session workflow behind four cuts on a platinum album. How Jungle City runs a high-pressure rap session. What the engineer controls, what the artist controls, and where the handoff happens.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Modern rap vocal chain <span>/</span> fast tracking under pressure <span>/</span> comping with an artist in the room <span>/</span> session templates <span>/</span> stem delivery for mix</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-03 &middot; Sync &middot; 10 modules</div>
+        <div class="course-status live">Signature</div>
+      </div>
+      <h4>Scoring <em>So You Think You Can Dance</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Johnny Baceface</strong> &middot; Seasons 12, 14, 16</div>
+      <p class="course-desc">How an original composition gets placed on network television. Writing to a brief you don't see, building cues that survive the edit, and the paperwork side of sync that most producers ignore until it costs them money.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Composing to a brief <span>/</span> sync-ready masters <span>/</span> cue sheets <span>/</span> publishing splits <span>/</span> pitching to music supervisors</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-04 &middot; Scoring &middot; 11 modules</div>
+        <div class="course-status soon">In Production</div>
+      </div>
+      <h4>Sound for <em>Neurodivergent Kids</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Alex Chiger</strong> &middot; Nonprofit partnership</div>
+      <p class="course-desc">A case study on using music and sound design to help autistic and neurodivergent children engage with music they choose or create themselves. The technical choices, the sensory considerations, and what happens when the client is not a label.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Sensory-safe sound design <span>/</span> scoring for vulnerable listeners <span>/</span> working with nonprofits <span>/</span> ethics of music for therapy <span>/</span> accessible mix standards</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-05 &middot; AI &amp; Legacy &middot; 13 modules</div>
+        <div class="course-status soon">In Production</div>
+      </div>
+      <h4>The <em>Beanie Sigel</em> Voice Restoration</h4>
+      <div class="course-who">TAUGHT BY <strong>Alex Chiger</strong> +<strong> Eduba</strong></div>
+      <p class="course-desc">Building era-specific voice models for a legacy catalog artist. The pipeline, the ethical frame, the production bible, and how an AI workflow slots into a Grammy-targeted release. The first course of its kind run by people who actually did it.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">RVC v2 training workflow <span>/</span> Applio pipeline <span>/</span> production bibles <span>/</span> AI session ethics <span>/</span> label &amp; artist approval cycles</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-06 &middot; Pop &middot; 9 modules</div>
+        <div class="course-status soon">In Production</div>
+      </div>
+      <h4>Tracking <em>Pretty Privilege</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Johnny Baceface</strong> &middot; Ice Spice</div>
+      <p class="course-desc">What happens when an artist with a specific, recognizable vocal style walks into the booth. Mic choice, gain staging, pocket, and the judgment calls that keep the sound her sound and not the engineer's.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Artist-first engineering <span>/</span> short-form hook tracking <span>/</span> mic selection <span>/</span> working with features <span>/</span> delivering a label-ready vocal</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-07 &middot; Business &middot; 8 modules</div>
+        <div class="course-status tba">TBA</div>
+      </div>
+      <h4>Opening <em>BACEFACE Studios</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Johnny Baceface</strong> &middot; 2025 Jersey City launch</div>
+      <p class="course-desc">How an employed engineer at a flagship NYC room opens his own studio without losing his day job. Build cost, client acquisition, Jungle City alumni network, and the economics of a room that needs to pay for itself.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Studio build budgets <span>/</span> room treatment on a budget <span>/</span> client pipeline <span>/</span> pricing a session <span>/</span> keeping the lights on</div>
+      </div>
+    </div>
+
+    <div class="course-card">
+      <div class="course-head">
+        <div class="course-code">CRS-08 &middot; Crossover &middot; 10 modules</div>
+        <div class="course-status tba">TBA</div>
+      </div>
+      <h4>Recording the <em>Disco Biscuits</em></h4>
+      <div class="course-who">TAUGHT BY <strong>Alex Chiger</strong> &middot; Jazzy Jeff Studios</div>
+      <p class="course-desc">Jam band meets hip hop producer at DJ Jazzy Jeff's old Philly rooms. A masterclass in genre crossover tracking, live band sessions, and what a hip hop producer's ear brings to a rock record.</p>
+      <div class="course-skills">
+        <div class="course-skills-label">What you walk out with</div>
+        <div class="course-skills-list">Live band tracking <span>/</span> cross-genre production <span>/</span> room mic technique <span>/</span> session prep with a band <span>/</span> editing a performance</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ TIERS ============ -->
+<section id="tiers">
+  <div class="section-num">04 / Inside the community <span style="flex:1"></span></div>
+  <h2 class="section-title">
+    The course is the map. <em>The community is the room.</em>
+  </h2>
+  <p class="section-lede">
+    The courses teach you the moves. The community is where you get your work heard. Weekly beat battles and mix contests. Monthly live sessions. A direct line to the people who ship records for a living.
+  </p>
+
+  <div class="tiers">
+
+    <div class="tier">
+      <div class="tier-name">Tier 00 / Free</div>
+      <div class="tier-title">Studio <em>Ready</em></div>
+      <div class="tier-price">Free</div>
+      <p class="tier-pitch">The on-ramp. Get studio-literate in 15 lessons.</p>
+      <ul class="tier-list">
+        <li>Signal flow, gain staging, DAW hygiene</li>
+        <li>What a real session actually looks like</li>
+        <li>Basic vocal chain walkthrough</li>
+        <li>Community feed access</li>
+        <li>Rank up to unlock discounted Premium</li>
+      </ul>
+    </div>
+
+    <div class="tier featured">
+      <div class="tier-name">Tier 01 / Premium</div>
+      <div class="tier-title">The <em>Floor</em></div>
+      <div class="tier-price"><span class="strike">$47</span>$27<span class="per">/ month &middot; founding price</span></div>
+      <p class="tier-pitch">For the producer who's actually putting in the work.</p>
+      <ul class="tier-list">
+        <li>All project courses</li>
+        <li>Weekly beat and mix reviews, async video</li>
+        <li>Monthly live session (Afternoon Tea format)</li>
+        <li>Stems and sample library</li>
+        <li>Weekly beat battle and mix contest ($325 cash)</li>
+        <li>Discord channel access</li>
+      </ul>
+    </div>
+
+    <div class="tier">
+      <div class="tier-name">Tier 02 / VIP</div>
+      <div class="tier-title">The <em>Booth</em></div>
+      <div class="tier-price"><span class="strike">$197</span>$97<span class="per">/ month &middot; founding price</span></div>
+      <p class="tier-pitch">For the artist, engineer, or producer ready to run sessions that matter.</p>
+      <ul class="tier-list">
+        <li>Everything in Premium</li>
+        <li>Small-group live with Alex or Johnny (capped at 20)</li>
+        <li>One 1:1 mix or beat review per month</li>
+        <li>Monthly industry guest (A&amp;R, manager, sync, lawyer)</li>
+        <li>Placement opportunity board</li>
+        <li>Priority Discord with founders</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ THE EDGE / AI ============ -->
+<section id="edge">
+  <div class="section-num">05 / The edge <span style="flex:1"></span></div>
+  <h2 class="section-title">
+    The only <em>production community</em> building AI tools in real sessions.
+  </h2>
+  <p class="section-lede">
+    This is the part nobody else has. We teach AI voice models, production bibles, and workflow automation from inside Grammy-targeted projects. You see the pipeline that restored a legacy artist's voice before you see the YouTube tutorial.
+  </p>
+
+  <div class="edge-wrap">
+    <div class="edge-visual">
+<span class="c">// production-bible.json</span><br>
+{<br>
+&nbsp;&nbsp;<span class="k">"artist"</span>: <span class="v">"Beanie Sigel"</span>,<br>
+&nbsp;&nbsp;<span class="k">"era"</span>: <span class="v">"State Property 2002"</span>,<br>
+&nbsp;&nbsp;<span class="k">"model_pipeline"</span>: <span class="v">"RVC-v2 via Applio"</span>,<br>
+&nbsp;&nbsp;<span class="k">"training_data"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"leads"</span>: <span class="v">"147 stems"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"acapellas"</span>: <span class="v">"42 tracks"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"adlibs"</span>: <span class="v">"88 takes"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"doubles"</span>: <span class="v">"61 stems"</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="k">"approvals"</span>: [<span class="v">"artist"</span>, <span class="v">"label"</span>, <span class="v">"legal"</span>],<br>
+&nbsp;&nbsp;<span class="k">"hero_shots"</span>: <span class="v">6</span>,<br>
+&nbsp;&nbsp;<span class="k">"status"</span>: <span class="v">"in_production"</span><br>
+}
+    </div>
+    <div class="edge-copy">
+      <h3>Real AI workflows. <em>Real deliverables.</em></h3>
+      <p>
+        Most AI-in-music content is a demo reel. Ours is a receipt. The voice model walkthrough you get in this community is the same one we're running on an active legacy-artist album, co-produced with a Grammy winner and a storied MC.
+      </p>
+      <ul>
+        <li><span class="arrow">→</span> Voice model training (RVC v2, Applio, custom pipelines)</li>
+        <li><span class="arrow">→</span> Production bibles (ICM methodology applied to records)</li>
+        <li><span class="arrow">→</span> AI-assisted session prep agents</li>
+        <li><span class="arrow">→</span> Split sheet and sync pitch automation</li>
+        <li><span class="arrow">→</span> Visual album pipelines (Higgsfield, Kling, Lipsync Studio)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<div class="cta-block" id="cta">
+  <div class="cta-block-inner">
+    <div class="cta-eyebrow">//&nbsp;Founding Cohort Open&nbsp;//</div>
+    <h2>Put your name on the <em>door</em>.</h2>
+    <p>
+      First 100 Premium members locked at $27 for life. First 25 VIP members locked at $97 for life. The waitlist is open. The first course drops when the founding cohort is full.
+    </p>
+    <div class="cta-buttons">
+      <a href="#" class="btn btn-primary">Join the Waitlist</a>
+      <a href="#" class="btn btn-secondary">Book a Free Intro Call</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INTERNAL NOTE (for Alex + Johnny) ============ -->
+<div class="internal-note">
+  <div class="internal-note-inner">
+    <h4>A note on what we're actually building</h4>
+    <p>
+      The idea is simple. Instead of teaching "how to mix" or "how to produce" as an abstraction, every course is a project one of you actually shipped. You pick the records you're proud of. We break each project into the skills that made it work. Every module teaches one of those skills, in the context of a real session with real stakes.
+    </p>
+    <p>
+      The member never has to wonder if the technique actually works. They watched you use it on a song they already know. That's the whole pitch.
+    </p>
+    <p>
+      What we need from you to get this live: a shortlist of the projects each of you wants to teach, a Saturday afternoon to walk one of them through camera-on, and buy-in on the tier structure and pricing. Eduba handles the build, the course architecture, the landing page, the Skool setup, the AI tooling, and the founding cohort launch.
+    </p>
+    <p class="sig">Jake &middot; Eduba &middot; April 2026</p>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">THE SESSION</div>
+    <div class="footer-meta">Chiger &middot; Baceface &middot; Est. 2026 &middot; Built with Eduba</div>
+  </div>
+</footer>
+
+</body>
+</html>
